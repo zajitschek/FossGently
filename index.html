@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zajitschek</title>
+  <title>Gent Fossly</title>
   <style>
     * {
       box-sizing: border-box;
@@ -107,7 +107,7 @@
       <div class="modal-grid">
         <div class="text-block">
           <h2>ABOUT</h2>
-          <p>This section outlines core ideas, digital projects, and active research directions exploring place attachment, data systems, and static web experiments.</p>
+          <p>This section outlines main ideas about exploring kinetics of botanic structures and translations into mechanics.</p>
         </div>
         <div class="image-block">
           <img src="https://picsum.photos/600/400?grayscale" alt="Sample 1">
@@ -117,7 +117,7 @@
         </div>
         <div class="text-block">
           <h2>MECHANICS & DESIGN</h2>
-          <p>The secondary block covers technical details, computational workflows, and interactive installation frameworks built around open web standards.</p>
+          <p>This covers technical details, workflows, and installations.</p>
         </div>
       </div>
     </div>
@@ -161,7 +161,7 @@
       return new THREE.CanvasTexture(texCanvas);
     }
 
-    const faceTexts = ['ABOUT', 'THOUGHTS', 'LAB', 'LATITUDE', 'ESSAYS', 'CONTACT'];
+    const faceTexts = ['ABOUT', 'THOUGHTS', 'LAB', 'GENT', 'ESSAYS', 'CONTACT'];
     const materials = faceTexts.map(text => new THREE.MeshBasicMaterial({
       map: createFaceTexture(text),
       transparent: true,
