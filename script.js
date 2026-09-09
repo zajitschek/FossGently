@@ -16,7 +16,7 @@ const faceData = [
   { id: 'left',    title: 'LATITUDE', desc: 'Geographic and environmental visual data projects, spatial mapping, and field diagnostics.' },
   { id: 'top',     title: 'ESSAYS',   desc: 'Long-form writings, open knowledge publications, digital frameworks, and socio-philosophical notes.' },
   { id: 'bottom',  title: 'CONTACT',  desc: 'Get in touch for collaborative research, computational workflows, or project inquiries.' },
-  { id: 'front',   title: 'ABOUT',     desc: 'Core background, methodological approaches, quantitative research models, and creative investigations.' },
+  { id: 'front',   title: 'ABOUT',    desc: 'Core background, methodological approaches, quantitative research models, and creative investigations.' },
   { id: 'back',    title: 'THOUGHTS', desc: 'Shorter notes, ongoing observations, working preprints, and developmental archives.' }
 ];
 
@@ -115,42 +115,49 @@ cubeGroup.rotation.x = -0.3;
 cubeGroup.rotation.y = 0.5;
 scene.add(cubeGroup);
 
-// --- 4. INTERACTION LOGIC (PREVENT UNWANTED SCALING/DRAGGING) ---
+// --- 4. INTERACTION LOGIC (DRAG TO ROTATE & TAP DETECT) ---
 let isExploded = false;
 let targetRotationX = -0.3;
 let targetRotationY = 0.5;
 let isDragging = false;
-let touchStartX = 0, touchStartY = 0;
+let isPointerDown = false;
+let startX = 0, startY = 0;
 
-window.addEventListener('mousemove', (e) => {
-  if (isExploded) return;
-  const x = (e.clientX / window.innerWidth - 0.5) * 2;
-  const y = (e.clientY / window.innerHeight - 0.5) * 2;
-  targetRotationY = x * 0.8;
-  targetRotationX = y * 0.8;
+window.addEventListener('pointerdown', (e) => {
+  if (isExploded || e.target.closest('#content-modal')) return;
+  
+  isPointerDown = true;
+  isDragging = false;
+  startX = e.clientX;
+  startY = e.clientY;
 });
 
-window.addEventListener('touchstart', (e) => {
-  isDragging = false;
-  touchStartX = e.touches[0].clientX;
-  touchStartY = e.touches[0].clientY;
-}, { passive: true });
+window.addEventListener('pointermove', (e) => {
+  if (isExploded || !isPointerDown) return;
 
-window.addEventListener('touchmove', (e) => {
-  if (isExploded) return;
-  const deltaX = e.touches[0].clientX - touchStartX;
-  const deltaY = e.touches[0].clientY - touchStartY;
+  const deltaX = e.clientX - startX;
+  const deltaY = e.clientY - startY;
 
-  // Strict drag threshold so light taps don't get flagged as drag
-  if (Math.hypot(deltaX, deltaY) > 8) {
+  if (Math.hypot(deltaX, deltaY) > 6) {
     isDragging = true;
   }
 
   targetRotationY += deltaX * 0.005;
   targetRotationX += deltaY * 0.005;
-  touchStartX = e.touches[0].clientX;
-  touchStartY = e.touches[0].clientY;
-}, { passive: true });
+
+  startX = e.clientX;
+  startY = e.clientY;
+});
+
+window.addEventListener('pointerup', (e) => {
+  if (isExploded) return;
+  
+  if (!isDragging && isPointerDown) {
+    handleTap(e);
+  }
+
+  isPointerDown = false;
+});
 
 // --- 5. EXPLODE & UPDATE MODAL CONTENT PER FACE ---
 const raycaster = new THREE.Raycaster();
@@ -240,14 +247,8 @@ function assembleCube() {
 }
 
 function handleTap(e) {
-  if (isExploded || isDragging) return;
-
-  const clientX = e.clientX !== undefined ? e.clientX : (e.changedTouches && e.changedTouches[0].clientX);
-  const clientY = e.clientY !== undefined ? e.clientY : (e.changedTouches && e.changedTouches[0].clientY);
-  if (clientX === undefined || clientY === undefined) return;
-
-  mouse.x = (clientX / window.innerWidth) * 2 - 1;
-  mouse.y = -(clientY / window.innerHeight) * 2 + 1;
+  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
 
   raycaster.setFromCamera(mouse, camera);
   const intersects = raycaster.intersectObject(cubeMesh);
@@ -258,13 +259,6 @@ function handleTap(e) {
     explodeCube(clickedFace);
   }
 }
-
-// Single pointerdown / click listener to avoid duplicate event triggers
-window.addEventListener('pointerdown', (e) => {
-  // Ignore clicks inside modal card when open
-  if (e.target.closest('#content-modal')) return;
-  handleTap(e);
-});
 
 closeBtn.addEventListener('click', assembleCube);
 
